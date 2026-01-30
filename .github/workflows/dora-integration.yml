@@ -1,0 +1,33 @@
+name: Dora Integration
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: 'Name of the released component, stored in deployment metadata (has to stay the same)'
+        required: true
+        default: 'demo'
+        type: string
+      component_ref:
+        description: 'Reference to commit, where deployment will be created'
+        required: true
+        type: string
+        default: 'main'
+
+
+jobs:
+  dora-integration:
+    permissions:
+      deployments: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: "dora integration"
+        uses: "docker://europe-docker.pkg.dev/kyma-project/prod/doraintegration-deploy:v20260119-b5d3d9df"
+        with:
+          args:
+            -v
+            --token=${{ github.token }}
+            --host=${{ github.server_url }}
+            --org=${{ github.repository_owner }}
+            --repo=${{ github.event.repository.name }}
+            --component=${{ inputs.component }}
+            --reference=${{ inputs.component_ref }}
